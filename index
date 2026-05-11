@@ -1,0 +1,991 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Promotion Generator</title>
+    <style>
+        @font-face {
+            font-family: 'AeonikTRIAL-Regular';
+            src: local('AeonikTRIAL-Regular'), local('AeonikTRIAL Regular');
+            font-weight: normal;
+            font-style: normal;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #FFC440 0%, #FF6B35 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #FFC440 0%, #FF6B35 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.95;
+        }
+
+        .content {
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            gap: 20px;
+            padding: 30px;
+        }
+
+        .form-section {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+            height: fit-content;
+        }
+
+        .output-section {
+            background: #2d3748;
+            padding: 25px;
+            border-radius: 10px;
+            position: sticky;
+            top: 20px;
+            max-height: 90vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .section-title {
+            font-size: 1.5em;
+            margin-bottom: 20px;
+            color: #333;
+            border-bottom: 3px solid #FFC440;
+            padding-bottom: 10px;
+        }
+
+        .output-section .section-title {
+            color: white;
+            border-bottom-color: #48bb78;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #2d3748;
+            font-size: 0.95em;
+        }
+
+        label .required {
+            color: #e53e3e;
+        }
+
+        label .optional {
+            color: #718096;
+            font-weight: 400;
+            font-size: 0.85em;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        input[type="datetime-local"],
+        input[type="url"],
+        select,
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: all 0.3s;
+            font-family: inherit;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #FFC440;
+            box-shadow: 0 0 0 3px rgba(255, 196, 64, 0.1);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .category-checkboxes {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            padding: 10px;
+            background: white;
+            border-radius: 8px;
+        }
+
+        .category-checkboxes label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 500;
+            padding: 8px 12px;
+            background: #f7fafc;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .category-checkboxes label:hover {
+            background: #edf2f7;
+        }
+
+        .category-checkboxes input[type="checkbox"] {
+            width: auto;
+            cursor: pointer;
+            transform: scale(1.2);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 30px;
+        }
+
+        button {
+            flex: 1;
+            padding: 15px 30px;
+            font-size: 1.1em;
+            font-weight: 600;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-generate {
+            background: linear-gradient(135deg, #FFC440 0%, #FF6B35 100%);
+            color: white;
+        }
+
+        .btn-generate:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(255, 196, 64, 0.4);
+        }
+
+        .btn-copy {
+            background: #48bb78;
+            color: white;
+        }
+
+        .btn-copy:hover {
+            background: #38a169;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(72, 187, 120, 0.4);
+        }
+
+        .btn-reset {
+            background: #f56565;
+            color: white;
+        }
+
+        .btn-reset:hover {
+            background: #e53e3e;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(245, 101, 101, 0.4);
+        }
+
+        #jsonOutput {
+            background: #1a202c;
+            color: #68d391;
+            padding: 20px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85em;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            overflow-y: auto;
+            border: 2px solid #48bb78;
+            flex: 1;
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            background: #48bb78;
+            color: white;
+            border-radius: 8px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+            display: none;
+            animation: slideIn 0.3s ease-out;
+            z-index: 1000;
+            font-weight: 600;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .help-text {
+            font-size: 0.85em;
+            color: #718096;
+            margin-top: 4px;
+        }
+
+        .section-divider {
+            margin: 30px 0;
+            border-top: 2px dashed #e2e8f0;
+            padding-top: 20px;
+        }
+
+        .section-label {
+            font-size: 1.2em;
+            font-weight: 700;
+            color: #2d3748;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-label::before {
+            content: '';
+            width: 4px;
+            height: 20px;
+            background: #FFC440;
+            border-radius: 2px;
+        }
+
+        /* Başlık Önizleme */
+        .preview-box {
+            background: #1a1a2e;
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 15px;
+            border: 2px solid #FFC440;
+        }
+
+        .preview-label {
+            color: #FFC440;
+            font-size: 0.85em;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .preview-content {
+            font-family: 'AeonikTRIAL-Regular', 'Segoe UI', sans-serif;
+            min-height: 40px;
+            display: flex;
+            align-items: center;
+        }
+
+        /* Yan yana inputlar */
+        .inline-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .inline-group-3 {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 15px;
+        }
+
+        /* Renk seçici özel görünüm */
+        .color-option {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .color-preview {
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+            border: 1px solid #ccc;
+        }
+
+        /* Madde listesi için */
+        .bullet-item {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .bullet-item input {
+            flex: 1;
+        }
+
+        .btn-add-bullet {
+            background: #4299e1;
+            color: white;
+            padding: 8px 15px;
+            font-size: 0.9em;
+            border-radius: 6px;
+            cursor: pointer;
+            border: none;
+            margin-top: 5px;
+        }
+
+        .btn-add-bullet:hover {
+            background: #3182ce;
+        }
+
+        .btn-remove-bullet {
+            background: #fc8181;
+            color: white;
+            padding: 8px 12px;
+            font-size: 0.9em;
+            border-radius: 6px;
+            cursor: pointer;
+            border: none;
+        }
+
+        .btn-remove-bullet:hover {
+            background: #f56565;
+        }
+
+        /* Info kutusu */
+        .info-box {
+            background: #ebf8ff;
+            border-left: 4px solid #4299e1;
+            padding: 12px 15px;
+            border-radius: 0 8px 8px 0;
+            margin-bottom: 20px;
+        }
+
+        .info-box p {
+            color: #2c5282;
+            font-size: 0.9em;
+            margin: 0;
+        }
+
+        /* OR divider between dropdown and manual URL */
+        .or-divider {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 12px 0;
+            color: #a0aec0;
+            font-size: 0.85em;
+            font-weight: 600;
+            letter-spacing: 0.05em;
+        }
+        .or-divider::before, .or-divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: #e2e8f0;
+        }
+
+        @media (max-width: 1024px) {
+            .content {
+                grid-template-columns: 1fr;
+            }
+
+            .output-section {
+                position: static;
+                max-height: 500px;
+            }
+
+            .inline-group, .inline-group-3 {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Promotion Generator</h1>
+            <p>Easily create promotion configurations - No coding required!</p>
+        </div>
+
+        <div class="content">
+            <div class="form-section">
+                <h2 class="section-title">Promotion Settings</h2>
+
+                <div class="info-box">
+                    <p><strong>How to use:</strong> Fill in the fields, click "Generate JSON" and copy the output.</p>
+                </div>
+
+                <form id="promoForm">
+
+                    <!-- Basic Info -->
+                    <div class="section-label">Basic Info</div>
+
+                    <div class="form-group">
+                        <label for="placement">Placement <span class="required">*</span></label>
+                        <select id="placement" required>
+                            <option value="">Select placement...</option>
+                            <option value="welcome_offers">Welcome Offers</option>
+                            <option value="limited_time_promos">Limited Time Promos</option>
+                            <option value="always_on_offers">Always On Offers</option>
+                        </select>
+                        <div class="help-text">Where will the promotion appear on the page?</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="messageName">Promotion Name <span class="required">*</span></label>
+                        <input type="text" id="messageName" placeholder="e.g. $500 Bonus Campaign" required>
+                        <div class="help-text">Internal name for this promotion</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="id">Promotion ID <span class="required">*</span></label>
+                        <input type="number" id="id" placeholder="e.g. 10" required>
+                        <div class="help-text">Unique number for each promotion</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="promoOrder">Display Order <span class="required">*</span></label>
+                        <input type="number" id="promoOrder" placeholder="e.g. 1" value="1" required min="1">
+                        <div class="help-text">Order in which this promotion appears (1 = first)</div>
+                    </div>
+
+                    <!-- Title Settings -->
+                    <div class="section-divider">
+                        <div class="section-label">Title Settings</div>
+                    </div>
+
+                    <div class="info-box">
+                        <p><strong>Two-Color Title:</strong> You can split your title into two parts with different colors. Leave "Second Part" empty if you only need one color.</p>
+                    </div>
+
+                    <!-- First Part -->
+                    <div class="inline-group">
+                        <div class="form-group">
+                            <label for="titlePart1">First Part <span class="required">*</span></label>
+                            <input type="text" id="titlePart1" placeholder="e.g. Champions Corner" required oninput="updatePreview()">
+                            <div class="help-text">Main part of the title</div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="titleColor1">Color <span class="required">*</span></label>
+                            <select id="titleColor1" onchange="updatePreview()">
+                                <option value="#FFC440">Yellow (Gold)</option>
+                                <option value="#FFFFFF">White</option>
+                                <option value="#FF6B35">Orange</option>
+                                <option value="#48bb78">Green</option>
+                                <option value="#4299e1">Blue</option>
+                                <option value="#e53e3e">Red</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Second Part -->
+                    <div class="inline-group">
+                        <div class="form-group">
+                            <label for="titlePart2">Second Part <span class="optional">(optional)</span></label>
+                            <input type="text" id="titlePart2" placeholder="e.g. (10)" oninput="updatePreview()">
+                            <div class="help-text">Optional second part with different color</div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="titleColor2">Color</label>
+                            <select id="titleColor2" onchange="updatePreview()">
+                                <option value="#FFFFFF">White</option>
+                                <option value="#FFC440">Yellow (Gold)</option>
+                                <option value="#FF6B35">Orange</option>
+                                <option value="#48bb78">Green</option>
+                                <option value="#4299e1">Blue</option>
+                                <option value="#e53e3e">Red</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Size and Weight -->
+                    <div class="inline-group">
+                        <div class="form-group">
+                            <label for="titleSize">Text Size <span class="required">*</span></label>
+                            <select id="titleSize" onchange="updatePreview()">
+                                <option value="14px">Small</option>
+                                <option value="16px" selected>Normal</option>
+                                <option value="18px">Large</option>
+                                <option value="20px">Extra Large</option>
+                                <option value="24px">Huge</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="titleWeight">Text Weight</label>
+                            <select id="titleWeight" onchange="updatePreview()">
+                                <option value="normal">Normal</option>
+                                <option value="bold" selected>Bold</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="preview-box">
+                        <div class="preview-label">Title Preview:</div>
+                        <div class="preview-content" id="titlePreview">
+                            <span style="color: #FFC440; font-size: 16px; font-weight: bold;">Your title will appear here</span>
+                        </div>
+                    </div>
+
+                    <!-- Category -->
+                    <div class="section-divider">
+                        <div class="section-label">Category Selection</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Which categories should this appear in? <span class="required">*</span></label>
+                        <div class="category-checkboxes">
+                            <label><input type="checkbox" name="category" value="Sports"> Sports</label>
+                            <label><input type="checkbox" name="category" value="Casino"> Casino</label>
+                            <label><input type="checkbox" name="category" value="Lottery"> Lottery</label>
+                            <label><input type="checkbox" name="category" value="Horses"> Horses</label>
+                        </div>
+                        <div class="help-text">You can select multiple categories</div>
+                    </div>
+
+                    <!-- Promotion Details -->
+                    <div class="section-divider">
+                        <div class="section-label">Promotion Details</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="promoMainTitle">Main Headline <span class="required">*</span></label>
+                        <input type="text" id="promoMainTitle" placeholder="e.g. 25% CASH BONUS" required>
+                        <div class="help-text">Big headline shown on the detail page</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="promoDescription">Description <span class="required">*</span></label>
+                        <textarea id="promoDescription" rows="3" placeholder="e.g. Do something epic today and get up to $500 extra cash..." required></textarea>
+                        <div class="help-text">Short description of the promotion</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Promotion Info (Bullet Points)</label>
+                        <div id="bulletPoints">
+                            <div class="bullet-item">
+                                <input type="text" placeholder="e.g. Promotion Name: 25% Cash Bonus" class="bullet-input">
+                                <button type="button" class="btn-remove-bullet" onclick="removeBullet(this)">Remove</button>
+                            </div>
+                            <div class="bullet-item">
+                                <input type="text" placeholder="e.g. Minimum Deposit: $100" class="bullet-input">
+                                <button type="button" class="btn-remove-bullet" onclick="removeBullet(this)">Remove</button>
+                            </div>
+                            <div class="bullet-item">
+                                <input type="text" placeholder="e.g. Maximum Bonus: $500" class="bullet-input">
+                                <button type="button" class="btn-remove-bullet" onclick="removeBullet(this)">Remove</button>
+                            </div>
+                        </div>
+                        <button type="button" class="btn-add-bullet" onclick="addBullet()">+ Add New Bullet</button>
+                        <div class="help-text">Each line will appear as a bullet point</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="termsConditions">Terms & Conditions <span class="optional">(optional)</span></label>
+                        <textarea id="termsConditions" rows="4" placeholder="e.g. This promotion is only valid for new members..."></textarea>
+                        <div class="help-text">Rules of the promotion</div>
+                    </div>
+
+                    <!-- Images -->
+                    <div class="section-divider">
+                        <div class="section-label">Images</div>
+                    </div>
+
+                    <div class="info-box">
+                        <p><strong>Image URLs:</strong> You can use local paths (/uploads/image.webp) or full URLs (https://example.com/image.jpg)</p>
+                    </div>
+
+                    <div class="inline-group">
+                        <div class="form-group">
+                            <label for="imageUrl">Card Image <span class="required">*</span></label>
+                            <input type="text" id="imageUrl" placeholder="/uploads/promo.webp or https://..." required>
+                            <div class="help-text">Image shown on the promotion card</div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="badgeUrl">Badge Icon <span class="required">*</span></label>
+                            <input type="text" id="badgeUrl" placeholder="/uploads/badge.png or https://..." required>
+                            <div class="help-text">Small icon shown in the corner</div>
+                        </div>
+                    </div>
+
+                    <div class="inline-group">
+                        <div class="form-group">
+                            <label for="promoHeroUrl">Hero Banner <span class="optional">(optional)</span></label>
+                            <input type="text" id="promoHeroUrl" placeholder="/uploads/hero.webp or https://...">
+                            <div class="help-text">Large image at top of detail page</div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="modalImageUrl">Popup Image <span class="optional">(optional)</span></label>
+                            <input type="text" id="modalImageUrl" placeholder="/uploads/popup.webp or https://...">
+                            <div class="help-text">Image shown in popup modal</div>
+                        </div>
+                    </div>
+
+                    <!-- Button -->
+                    <div class="section-divider">
+                        <div class="section-label">Action Button</div>
+                    </div>
+
+                    <div class="info-box">
+                        <p><strong>Button URL:</strong> Select a predefined page from the dropdown, or type a custom URL manually. If both are filled, the manual URL will be used.</p>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="ctaText">Button Text <span class="required">*</span></label>
+                        <input type="text" id="ctaText" placeholder="e.g. Claim Bonus" required>
+                        <div class="help-text">What should the button say?</div>
+                    </div>
+
+                    <div class="inline-group">
+                        <div class="form-group">
+                            <label for="ctaUrlSelect">Select a page <span class="optional">(optional)</span></label>
+                            <select id="ctaUrlSelect" onchange="updateCtaUrl()">
+                                <option value="">Select a page...</option>
+                                <optgroup label="General">
+                                    <option value="/cashier">Cashier (Deposit)</option>
+                                    <option value="/promotions">Promotions Page</option>
+                                </optgroup>
+                                <optgroup label="Sports">
+                                    <option value="/betOffering">Sportsplus</option>
+                                    <option value="/integrations/DGSSports">DGS Sports</option>
+                                    <option value="/integrations/LiveLinesPro">Live Betting</option>
+                                    <option value="/liveBetting1">InGame</option>
+                                    <option value="/dstProps">Props</option>
+                                </optgroup>
+                                <optgroup label="Casino">
+                                    <option value="/dgsCasino">Classic Casino</option>
+                                    <option value="/vigLiveDealer">Vegas Live Casino</option>
+                                    <option value="/deluxeCasino">Deluxe Casino</option>
+                                    <option value="/integrations/CrownCasino">Crown Casino</option>
+                                    <option value="/integrations/kingdomcasino">Kingdom Casino</option>
+                                    <option value="/qora">Empire Casino</option>
+                                    <option value="/extintegrations/treasurecasino/1">Treasure Casino</option>
+                                    <option value="/CashbackCasino">Cashback Casino</option>
+                                    <option value="/riverboat-casino">Riverboat Casino</option>
+                                    <option value="/monte-carlo-casino">Monte Carlo Casino</option>
+                                    <option value="/integrations/nucleus">Star Casino</option>
+                                    <option value="/skyline-casino">Skyline Casino</option>
+                                    <option value="/integrations/casinoGalaxy">Casino Galaxy</option>
+                                </optgroup>
+                                <optgroup label="Other">
+                                    <option value="/integrations/lottopro">Lotto Pro</option>
+                                    <option value="/horses">Horses</option>
+                                </optgroup>
+                            </select>
+                            <div class="help-text">Choose from predefined pages</div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="ctaUrlManual">Or enter URL manually <span class="optional">(optional)</span></label>
+                            <input type="text" id="ctaUrlManual" placeholder="/your-custom-path or https://..." oninput="updateCtaUrl()">
+                            <div class="help-text">Type any URL — this overrides the dropdown</div>
+                        </div>
+                    </div>
+
+                    <input type="hidden" id="ctaUrl" value="">
+                    <input type="hidden" id="screen" value="/promotions">
+
+                    <!-- Buttons -->
+                    <div class="button-group">
+                        <button type="submit" class="btn-generate">Generate JSON</button>
+                        <button type="button" class="btn-reset" onclick="resetForm()">Reset</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="output-section">
+                <h2 class="section-title">Generated Code</h2>
+                <pre id="jsonOutput">Fill in the form and click "Generate JSON"...</pre>
+                <div class="button-group">
+                    <button class="btn-copy" onclick="copyToClipboard()">Copy to Clipboard</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="notification" id="notification">
+        Copied!
+    </div>
+
+    <script>
+        // Set default dates on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            updatePreview();
+        });
+
+        function formatDateTime(date) {
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+            const hours = String(date.getHours()).padStart(2, '0');
+            const minutes = String(date.getMinutes()).padStart(2, '0');
+            return `${year}-${month}-${day}T${hours}:${minutes}`;
+        }
+
+        function formatDateTimeToISO(dateTimeLocal) {
+            const date = new Date(dateTimeLocal);
+            return date.toISOString();
+        }
+
+        // Update title preview
+        function updatePreview() {
+            const part1 = document.getElementById('titlePart1').value || 'Your title';
+            const part2 = document.getElementById('titlePart2').value || '';
+            const color1 = document.getElementById('titleColor1').value;
+            const color2 = document.getElementById('titleColor2').value;
+            const size = document.getElementById('titleSize').value;
+            const weight = document.getElementById('titleWeight').value;
+
+            const preview = document.getElementById('titlePreview');
+
+            let html = `<span style="color: ${color1}; font-size: ${size}; font-weight: ${weight}; font-family: 'AeonikTRIAL-Regular', 'Segoe UI', sans-serif;">${part1}</span>`;
+
+            if (part2) {
+                html += ` <span style="color: ${color2}; font-size: ${size}; font-weight: ${weight}; font-family: 'AeonikTRIAL-Regular', 'Segoe UI', sans-serif;">${part2}</span>`;
+            }
+
+            preview.innerHTML = html;
+        }
+
+        // Add/remove bullets
+        function addBullet() {
+            const container = document.getElementById('bulletPoints');
+            const div = document.createElement('div');
+            div.className = 'bullet-item';
+            div.innerHTML = `
+                <input type="text" placeholder="New bullet point..." class="bullet-input">
+                <button type="button" class="btn-remove-bullet" onclick="removeBullet(this)">Remove</button>
+            `;
+            container.appendChild(div);
+        }
+
+        function removeBullet(button) {
+            const container = document.getElementById('bulletPoints');
+            if (container.children.length > 1) {
+                button.parentElement.remove();
+            } else {
+                alert('At least one bullet point is required!');
+            }
+        }
+
+        // Update CTA URL — manual URL takes priority over dropdown
+        function updateCtaUrl() {
+            const selectVal = document.getElementById('ctaUrlSelect').value;
+            const manualVal = document.getElementById('ctaUrlManual').value.trim();
+            const ctaUrl = document.getElementById('ctaUrl');
+
+            if (manualVal) {
+                ctaUrl.value = manualVal;
+            } else {
+                ctaUrl.value = selectVal;
+            }
+        }
+
+        // Generate Card Title HTML
+        function generateCardTitleHTML() {
+            const part1 = document.getElementById('titlePart1').value;
+            const part2 = document.getElementById('titlePart2').value;
+            const color1 = document.getElementById('titleColor1').value;
+            const color2 = document.getElementById('titleColor2').value;
+            const size = document.getElementById('titleSize').value;
+            const weight = document.getElementById('titleWeight').value;
+
+            let html = `<div>\n<span style="color: ${color1}; font-size: ${size}; font-weight: ${weight}; font-family: 'AeonikTRIAL-Regular', sans-serif;">${part1}</span>`;
+
+            if (part2) {
+                html += ` <span style="color: ${color2}; font-size: ${size}; font-weight: ${weight}; font-family: 'AeonikTRIAL-Regular', sans-serif;">${part2}</span>`;
+            }
+
+            html += `\n</div>`;
+            return html;
+        }
+
+        // Generate Promo Details (Markdown format)
+        function generatePromoDetails() {
+            const mainTitle = document.getElementById('promoMainTitle').value;
+            const description = document.getElementById('promoDescription').value;
+            const terms = document.getElementById('termsConditions').value;
+
+            const bullets = Array.from(document.querySelectorAll('.bullet-input'))
+                .map(input => input.value.trim())
+                .filter(val => val !== '');
+
+            let markdown = `# ${mainTitle}\n\n${description}\n\n`;
+
+            if (bullets.length > 0) {
+                markdown += `## Promotion Overview\n`;
+                bullets.forEach(bullet => {
+                    markdown += `- ${bullet}\n`;
+                });
+                markdown += '\n';
+            }
+
+            if (terms.trim()) {
+                markdown += `${terms}\n`;
+            }
+
+            return markdown;
+        }
+
+        // Form submit
+        document.getElementById('promoForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            generateJSON();
+        });
+
+        function generateJSON() {
+            // Category check
+            const categories = Array.from(document.querySelectorAll('input[name="category"]:checked'))
+                .map(cb => cb.value);
+
+            if (categories.length === 0) {
+                alert('Please select at least one category!');
+                return;
+            }
+
+            // CTA URL check — resolve from manual or dropdown
+            updateCtaUrl();
+            const ctaUrlValue = document.getElementById('ctaUrl').value;
+            if (!ctaUrlValue || ctaUrlValue === '') {
+                alert('Please select a page or enter a URL for the button!');
+                return;
+            }
+
+            // Optional image URLs
+            const promoHeroValue = document.getElementById('promoHeroUrl').value;
+            const modalImageValue = document.getElementById('modalImageUrl').value;
+
+            // Generate Card Title HTML
+            const cardTitleHTML = generateCardTitleHTML();
+
+            // Generate Promo Details
+            const promoDetails = generatePromoDetails();
+
+            const jsonData = {
+                screen: "/promotions",
+                placement: document.getElementById('placement').value,
+                message_name: document.getElementById('messageName').value,
+                priority: 1,
+                order: parseInt(document.getElementById('promoOrder').value),
+                data: {
+                    id: parseInt(document.getElementById('id').value),
+                    h1: cardTitleHTML,
+                    Title: cardTitleHTML,
+                    FriendlyTitle: cardTitleHTML,
+                    CardTitle: cardTitleHTML,
+                    Category: categories,
+                    slug: "",
+                    PromoStart: new Date().toISOString(),
+                    PromoEnd: new Date(new Date().setFullYear(new Date().getFullYear() + 1)).toISOString(),
+                    PromoDetails: promoDetails,
+                    Image: {
+                        url: document.getElementById('imageUrl').value
+                    },
+                    ...(promoHeroValue ? { PromoHero: { url: promoHeroValue } } : {}),
+                    PromoCard: {
+                        url: document.getElementById('imageUrl').value
+                    },
+                    modalImage: modalImageValue ? { url: modalImageValue } : null,
+                    ctaButton: {
+                        text: document.getElementById('ctaText').value,
+                        url: ctaUrlValue
+                    },
+                    badgeIcon: {
+                        url: document.getElementById('badgeUrl').value
+                    }
+                }
+            };
+
+            document.getElementById('jsonOutput').textContent = JSON.stringify(jsonData, null, 2);
+        }
+
+        function copyToClipboard() {
+            const jsonOutput = document.getElementById('jsonOutput').textContent;
+
+            if (jsonOutput === 'Fill in the form and click "Generate JSON"...') {
+                alert('Please generate JSON first!');
+                return;
+            }
+
+            navigator.clipboard.writeText(jsonOutput).then(function() {
+                showNotification();
+            }, function(err) {
+                alert('Failed to copy: ' + err);
+            });
+        }
+
+        function showNotification() {
+            const notification = document.getElementById('notification');
+            notification.style.display = 'block';
+            setTimeout(() => {
+                notification.style.display = 'none';
+            }, 2000);
+        }
+
+        function resetForm() {
+            if (confirm('Are you sure you want to reset the form? All entered data will be lost.')) {
+                document.getElementById('promoForm').reset();
+                document.getElementById('jsonOutput').textContent = 'Fill in the form and click "Generate JSON"...';
+
+                // CTA reset
+                document.getElementById('ctaUrl').value = '';
+                document.getElementById('ctaUrlManual').value = '';
+
+                // Reset bullet list
+                const bulletContainer = document.getElementById('bulletPoints');
+                bulletContainer.innerHTML = `
+                    <div class="bullet-item">
+                        <input type="text" placeholder="e.g. Promotion Name: 25% Cash Bonus" class="bullet-input">
+                        <button type="button" class="btn-remove-bullet" onclick="removeBullet(this)">Remove</button>
+                    </div>
+                    <div class="bullet-item">
+                        <input type="text" placeholder="e.g. Minimum Deposit: $100" class="bullet-input">
+                        <button type="button" class="btn-remove-bullet" onclick="removeBullet(this)">Remove</button>
+                    </div>
+                    <div class="bullet-item">
+                        <input type="text" placeholder="e.g. Maximum Bonus: $500" class="bullet-input">
+                        <button type="button" class="btn-remove-bullet" onclick="removeBullet(this)">Remove</button>
+                    </div>
+                `;
+
+                // Update preview
+                updatePreview();
+            }
+        }
+    </script>
+</body>
+</html>
